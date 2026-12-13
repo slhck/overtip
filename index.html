@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Overtip • Sky Cargo</title>
+  </head>
+  <body>
+    <div id="sky"></div>
+    <canvas
+      id="board"
+      aria-label="Floating cargo puzzle. Use arrow keys to walk or tip. Press H for a hint."
+    ></canvas>
+    <header>
+      <div class="logo">OVER<span>TIP</span></div>
+      <nav>
+        <button id="prev" title="Previous level">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <button id="choose" title="Choose level">
+          <i data-lucide="layout-grid"></i>
+          <div id="level"></div>
+        </button>
+        <button id="next" title="Next level">
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </nav>
+      <div class="tools">
+        <button id="music" title="Music"><i data-lucide="music-2"></i></button>
+        <button id="sound" title="Sound effects">
+          <i data-lucide="volume-2"></i>
+        </button>
+        <button id="help" title="How to play">
+          <i data-lucide="circle-help"></i>
+        </button>
+      </div>
+    </header>
+    <div id="notice" role="status"></div>
+    <footer>
+      <div class="stats">
+        <div>TIPS<b id="count"></b></div>
+        <div>PAR<b id="par"></b></div>
+      </div>
+      <div class="actions">
+        <button id="undo"><i data-lucide="undo-2"></i>Undo</button>
+        <button id="restart"><i data-lucide="rotate-ccw"></i>Reset</button>
+        <button id="hint" class="gold">
+          <i data-lucide="lightbulb"></i>Hint
+        </button>
+      </div>
+      <div class="view">
+        <button id="left" title="Rotate view left">
+          <i data-lucide="rotate-3d"></i>
+        </button>
+        <button id="top" title="Toggle overhead view">
+          <i data-lucide="box"></i>
+        </button>
+        <button id="right" title="Rotate view right">
+          <i data-lucide="rotate-3d"></i>
+        </button>
+      </div>
+    </footer>
+    <dialog>
+      <button id="close" title="Close"><i data-lucide="x"></i></button>
+      <section></section>
+    </dialog>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

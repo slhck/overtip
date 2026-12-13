@@ -225,12 +225,13 @@ const ring = mesh(
   new T.MeshBasicMaterial({ color: 0xfffa74 }),
 )
 ring.rotation.x = Math.PI / 2
+const defaultTilt = 1
 let state,
   rocket,
   quarter = 0,
   overhead = false,
   angle = -0.42,
-  tilt = 0.85,
+  tilt = defaultTilt,
   action,
   arrows = []
 const deckHeight = (h) => (h === 5 ? 0.75 : h)
@@ -410,7 +411,7 @@ canvas.onpointermove = (e) => {
 renderer.setAnimationLoop((now) => {
   angle += (-0.42 + (quarter * Math.PI) / 2 - angle) * 0.14
   action?.(now)
-  tilt += ((flight ? 0.57 : overhead ? 1.565 : 0.85) - tilt) * 0.14
+  tilt += ((flight ? 0.57 : overhead ? 1.565 : defaultTilt) - tilt) * 0.14
   if (!state) return
   fit()
   const center = vector(0, flight ? Math.min(3, ascent(flight) * 0.68) : 0, 0)

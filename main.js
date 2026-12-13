@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide'
 import levels from './levels.js'
-import { start, walk, tip, solve, directions, landing } from './engine.js'
+import { start, walk, tip, solve, directions, landing, reach } from './engine.js'
 import { show, animate, launch, pick, rotate, localDirection } from './scene.js'
 import { fx } from './audio.js'
 createIcons({
@@ -60,8 +60,8 @@ let index = 0,
   won = false
 const done = new Set()
 try {
-  for (const i of JSON.parse(localStorage.getItem('overtip-done') || '[]'))
-    done.add(i)
+  for (const name of JSON.parse(localStorage.getItem('overtip-cleared') || '[]'))
+    done.add(name)
 } catch {
   /* Offline file storage can be disabled. */
 }
@@ -73,13 +73,10 @@ function load(i) {
   state = start(levels[index])
   history = []
   won = false
-  const par = levels[index].par
-  $('level').innerHTML =
-    'Level ' +
-    num(index) +
-    '<small>' +
-    ['Easy', 'Easy', 'Medium', 'Hard', 'Expert', 'Expert'][par - 2] +
-    '</small>'
+  const { name, par } = levels[index]
+  const difficulty =
+    par <= 3 ? 'Easy' : par <= 4 ? 'Medium' : par <= 6 ? 'Hard' : 'Expert'
+  $('level').innerHTML = `${name}<small>Level ${num(index)} · ${difficulty}</small>`
   $('par').textContent = par
   render()
 }
@@ -87,19 +84,21 @@ function render(message, focus) {
   show(state, fall, focus, history)
   $('count').textContent = history.length
   $('undo').disabled = !history.length
-  const solution = solve(state)
-  const canTip = directions.some((d) => landing(state.cells, state.robot, d))
-  $('notice').innerHTML =
-    message ||
-    (won
-      ? 'Cargo delivered!'
-      : !solution
-        ? 'Stranded! <strong>Undo</strong> the last tip.'
-        : !solution.path.length
-          ? 'Tap the <strong>rocket</strong> to finish!'
-          : canTip
-            ? 'Tap an <strong>arrow</strong> to tip the stack'
-            : 'Tap a connected stack or the <strong>rocket</strong> to walk')
+  $('notice').innerHTML = message || instructions()
+}
+function instructions() {
+  if (won) return 'Cargo delivered!'
+  const connected = reach(state)
+  if (connected.has(levels[index].goal))
+    return 'Tap the <strong>rocket</strong> to finish!'
+  const canTip = (i) => directions.some((d) => landing(state.cells, i, d))
+  const other = [...connected.keys()].some((i) => i !== state.robot && canTip(i))
+  if (canTip(state.robot))
+    return other
+      ? 'Tap a <strong>stack</strong> to walk or an <strong>arrow</strong> to tip'
+      : 'Tap an <strong>arrow</strong> to tip the stack'
+  if (other) return 'Tap a connected stack to walk'
+  return 'Stranded! <strong>Undo</strong> to try another route.'
 }
 async function fall(d) {
   if (busy || won) return
@@ -150,9 +149,9 @@ function popup(html) {
   dialog.showModal()
 }
 function win() {
-  done.add(index)
+  done.add(levels[index].name)
   try {
-    localStorage.setItem('overtip-done', JSON.stringify([...done]))
+    localStorage.setItem('overtip-cleared', JSON.stringify([...done]))
   } catch {
     /* Keep progress in memory. */
   }
@@ -183,8 +182,8 @@ function choose() {
     '<h2>Choose level</h2><div class="levels">' +
       levels
         .map(
-          ({ par }, i) =>
-            `<button class="${i === index ? 'active' : done.has(i) ? 'done' : ''}">${num(i)}${done.has(i) ? ' ✓' : ''}<small>${par} tips</small></button>`,
+          ({ name, par }, i) =>
+            `<button title="${name}" class="${i === index ? 'active' : done.has(name) ? 'done' : ''}">${num(i)}${done.has(name) ? ' ✓' : ''}<small>${par} tips</small></button>`,
         )
         .join('') +
       '</div>',
@@ -210,7 +209,10 @@ $('hint').onclick = () => {
   if (busy || won) return
   const solution = solve(state)
   if (!solution) {
-    render('No route left. Try <strong>Undo</strong>.')
+    const steps = history.length - history.findLastIndex((s) => solve(s))
+    render(
+      `No route left. <strong>Undo</strong> ${steps} ${steps === 1 ? 'tip' : 'tips'}.`,
+    )
     return
   }
   const move = solution.path[0]

@@ -4,11 +4,11 @@ A single-player 3D puzzle game inspired by [TipOver](https://world-of-board-game
 
 **[Play Overtip](https://slhck.info/overtip/)**
 
-![The first level of Overtip, with the robot on a yellow stack and two possible directions to tip it](screenshot.png)
+![The first level of Overtip, with the robot on a yellow stack beside a green one](screenshot.png)
 
 ## Features
 
-- 17 levels, from two to seven moves
+- 20 puzzles, from two to nine tips
 - Hints based on your current position
 - Mouse, touch and keyboard controls
 - Rotatable board with an optional top-down view
@@ -33,7 +33,9 @@ Open the URL printed in the terminal.
 2. Click a yellow arrow to tip the stack you're standing on. You need one empty square per crate in that direction. Hover over an arrow to see where the stack will land.
 3. The robot rides the stack to the far end, leaving a gap where it stood. Keep tipping stacks until you can walk to the rocket, then click it to finish.
 
-Only tips count as moves. **Par** is the fewest tips you need to finish a level.
+Only tips count as moves. **Par** is the fewest tips you need to finish a level. You can walk to another stack before your first tip, and sometimes it pays to leave a stack standing.
+
+If you get stuck, **Hint** shows the next tip or tells you how many tips to undo.
 
 You can also use the keyboard.
 

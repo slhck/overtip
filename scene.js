@@ -225,12 +225,12 @@ const ring = mesh(
   new T.MeshBasicMaterial({ color: 0xfffa74 }),
 )
 ring.rotation.x = Math.PI / 2
-const defaultTilt = 1
+const defaultTilt = 1, defaultAngle = -0.42
 let state,
   rocket,
   quarter = 0,
   overhead = false,
-  angle = -0.42,
+  angle = defaultAngle,
   tilt = defaultTilt,
   action,
   arrows = []
@@ -409,16 +409,18 @@ canvas.onpointermove = (e) => {
   canvas.style.cursor = reach(state).has(pick(e)) ? 'pointer' : 'default'
 }
 renderer.setAnimationLoop((now) => {
-  angle += (-0.42 + (quarter * Math.PI) / 2 - angle) * 0.14
+  const targetAngle = (quarter * Math.PI) / 2 + (overhead ? 0 : defaultAngle)
+  angle += (targetAngle - angle) * 0.14
   action?.(now)
-  tilt += ((flight ? 0.57 : overhead ? 1.565 : defaultTilt) - tilt) * 0.14
+  tilt += ((flight ? 0.57 : overhead ? Math.PI / 2 : defaultTilt) - tilt) * 0.14
   if (!state) return
   fit()
   const center = vector(0, flight ? Math.min(3, ascent(flight) * 0.68) : 0, 0)
   camera.position
     .setFromSphericalCoords(20, Math.PI / 2 - tilt, angle)
     .add(center)
-  camera.lookAt(center)
+  // Keep the chosen heading even when looking straight down.
+  camera.rotation.set(-tilt, angle, 0, 'YXZ')
   camera.updateMatrixWorld()
   body.rotation.y = angle + 0.13 * Math.sin(now * 0.002)
   body.rotation.order = 'YXZ'

@@ -111,6 +111,8 @@ async function fall(d) {
   fx('fall')
   await animate([], d)
   fx('land')
+  const goal = levels[index].goal
+  if (reach(result).has(goal) && !reach(state).has(goal)) fx('ready')
   history.push(state)
   state = result
   busy = false

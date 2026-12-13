@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#142d40"/>
+      <stop offset=".43" stop-color="#53798a"/>
+      <stop offset=".69" stop-color="#ebac80"/>
+      <stop offset=".89" stop-color="#ffce91"/>
+    </linearGradient>
+    <linearGradient id="fog" x2="0" y2="1">
+      <stop stop-color="#ffd3a0" stop-opacity="0"/>
+      <stop offset=".64" stop-color="#ffc89e" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#334655"/>
+    </linearGradient>
+    <pattern id="truss" width="32" height="22" patternUnits="userSpaceOnUse">
+      <path d="M0 22L16 0 32 22" fill="none" stroke="#304958" stroke-width="3"/>
+    </pattern>
+    <g id="crane" fill="#304958">
+      <path d="M-10 450V-62H8V450H1V-54H-3V450M-90 0H224V5H-90ZM-90 22H224V26H-90ZM-82 26H-41V52H-82ZM9 26H31V47H9Z"/>
+      <path d="M-80 0L0-61 209 0M0-61L125 0M152 25V112H166V25" fill="none" stroke="#304958" stroke-width="2"/>
+      <path d="M-90 0H224V22H-90Z" fill="url(#truss)"/>
+      <path d="M-12-62H10V-56H-12Z" fill="#ff714a"/>
+      <path d="M157 111h5v9h-5z"/>
+    </g>
+    <g id="works">
+      <path d="M0 300V95H60V68H97V95H180V30H205V82H235V-16H249V81H262V8H277V103H308V65H389V38H416V95H470V300Z"/>
+      <path d="M236-16H248M263 8H276M75 79H84M124 108H151M328 77H344" stroke="#ffb574" stroke-width="4"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1400V900H0Z"/>
+  <path fill="#ffe5c0" opacity=".1" d="M0 347H310L210 353H0ZM1400 290H963L1120 298H1400ZM0 368H480L120 371H0ZM1400 439H914L1360 451H1400Z"/>
+  <g fill="#455363" opacity=".45">
+    <use href="#works" x="-80" y="607"/>
+    <use href="#works" x="390" y="598"/>
+    <use href="#works" x="860" y="557"/>
+    <use href="#works" x="1330" y="609"/>
+  </g>
+  <use href="#crane" transform="translate(85 415) scale(.93)" opacity=".74"/>
+  <use href="#crane" transform="translate(1296 360) scale(-1.16 1.16)" opacity=".72"/>
+  <path fill="url(#fog)" d="M0 414H1400V900H0Z"/>
+  <g fill="#253b4b" opacity=".78">
+    <use href="#works" x="-220" y="670"/>
+    <use href="#works" x="250" y="718"/>
+    <use href="#works" x="720" y="747"/>
+    <use href="#works" x="1190" y="652"/>
+  </g>
+</svg>

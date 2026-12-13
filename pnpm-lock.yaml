@@ -166,10 +166,10 @@ importers:
 
   .:
     dependencies:
-      '@fontsource/fredoka':
+      '@fontsource/barlow':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource/lilita-one':
+      '@fontsource/barlow-condensed':
         specifier: ^5.3.1
         version: 5.3.1
       lucide:
@@ -191,11 +191,11 @@ importers:
 
 packages:
 
-  '@fontsource/fredoka@5.3.1':
-    resolution: {integrity: sha512-SlxQ/5ycMIup/ydXYrXJylo2b1Mw9h4efFKtbJQc2HsKtJDz0229qr5wY7McOiwIxpY5xJKBk6y+sLyOAf1E+g==}
+  '@fontsource/barlow-condensed@5.3.1':
+    resolution: {integrity: sha512-SEowCWoitdlMlYn4zSME7DcmpLwU5KFOnoyetqwJ7FowreqvUlBVIF1vD4csKU8zEcRMOlcE8yBmf0nuJKXBrg==}
 
-  '@fontsource/lilita-one@5.3.1':
-    resolution: {integrity: sha512-L/RE6BZiqJt75wu6A4a2Np1FONioWxEONPS1n67PuhusLZb5RnHZww9rog+IlVC4WLDmlMp6PZBKvcoPgrpuVA==}
+  '@fontsource/barlow@5.3.1':
+    resolution: {integrity: sha512-DCT5hgbBgsoRyDKOyUfEppybRNfS8VNpyUSt6VhHmkqR1ZcFu4Iq+XJmXY+tnBnnRSDuACs0makE/TT04WMoaA==}
 
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
@@ -502,9 +502,9 @@ packages:
 
 snapshots:
 
-  '@fontsource/fredoka@5.3.1': {}
+  '@fontsource/barlow-condensed@5.3.1': {}
 
-  '@fontsource/lilita-one@5.3.1': {}
+  '@fontsource/barlow@5.3.1': {}
 
   '@oxc-project/types@0.161.0': {}
 

@@ -1,24 +1,23 @@
-@import '@fontsource/lilita-one/latin-400.css';
-@import '@fontsource/fredoka/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-800.css';
+@import '@fontsource/barlow/latin-600.css';
 * {
   box-sizing: border-box;
 }
 :root {
-  --ink: #172954;
-  --gold: #ffda42;
+  --ink: #132431;
+  --gold: #ffb42c;
   color: var(--ink);
   font:
-    600 18px Fredoka,
+    600 18px Barlow,
     sans-serif;
 }
 body {
   margin: 0;
   overflow: hidden;
-  background: linear-gradient(#56bafb, #91e8ff 55%, #fff5cd);
+  background: #213b4b url('./yard.svg') center / 100% 100% no-repeat;
   height: 100dvh;
   user-select: none;
 }
-#sky,
 canvas {
   position: absolute;
   inset: 0;
@@ -26,18 +25,6 @@ canvas {
   height: 100%;
   overflow: hidden;
   touch-action: none;
-}
-#sky {
-  background: radial-gradient(ellipse at 50% 70%, #fff9cf80, transparent 65%);
-}
-.cloud {
-  position: absolute;
-  animation: drift 18s infinite alternate ease-in-out;
-}
-@keyframes drift {
-  to {
-    translate: 3vw 0;
-  }
 }
 header,
 footer {
@@ -56,22 +43,22 @@ footer {
   bottom: 4.2%;
 }
 .logo {
-  font: clamp(35px, 4.2vw, 72px)/1 'Lilita One';
-  letter-spacing: -0.045em;
-  transform: rotate(-6deg) skew(-10deg);
-  color: white;
-  -webkit-text-stroke: 0.13em var(--ink);
-  paint-order: stroke fill;
-  text-shadow:
-    0 0.09em var(--ink),
-    0 0.14em var(--ink),
-    0 0.19em #21408033;
+  font: 800 clamp(35px, 4.2vw, 72px)/1 'Barlow Condensed';
+  letter-spacing: -0.02em;
+  transform: skew(-9deg);
+  color: #f5f2e7;
   justify-self: start;
 }
 .logo span {
   color: var(--gold);
+}
+.logo::before {
+  content: '';
   display: inline-block;
-  transform: rotate(5deg) translateY(0.065em);
+  width: 0.48em;
+  height: 0.69em;
+  margin-right: 0.12em;
+  background: repeating-linear-gradient(90deg, var(--gold) 0 0.11em, transparent 0.11em 0.18em);
 }
 nav,
 .tools,
@@ -90,12 +77,10 @@ nav,
 button,
 .stats,
 dialog {
-  background: #fffdf6;
-  border: 3px solid var(--ink);
-  border-radius: 18px;
-  box-shadow:
-    0 4px var(--ink),
-    0 8px #22468630;
+  background: #edf0e9;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  box-shadow: 0 3px var(--ink), inset 0 -3px #16273320;
   color: inherit;
 }
 button {
@@ -107,7 +92,6 @@ button {
   cursor: pointer;
   height: 49px;
   min-width: 49px;
-  border-radius: 50px;
   transition: transform 0.12s;
 }
 button:hover:enabled {
@@ -119,17 +103,17 @@ button:active:enabled {
   box-shadow: 0 1px var(--ink);
 }
 button:disabled {
-  opacity: 0.55;
+  opacity: 0.74;
   cursor: default;
 }
 button svg {
-  stroke-width: 2.8;
+  stroke-width: 2.4;
   width: 24px;
   height: 24px;
 }
 button.off {
-  background: #c9e6f4;
-  color: #536990;
+  background: #a6b6bd;
+  color: #364955;
   position: relative;
 }
 .off:after {
@@ -139,10 +123,9 @@ button.off {
   height: 3px;
   rotate: -45deg;
   background: var(--ink);
-  border: 1px solid #c9e6f4;
+  border: 1px solid #a6b6bd;
 }
 #choose {
-  border-radius: 22px;
   padding: 0 24px;
   height: 68px;
   gap: 16px;
@@ -152,12 +135,12 @@ button.off {
   height: 26px;
 }
 #level {
-  font: 26px/1 'Lilita One';
+  font: 800 26px/1 'Barlow Condensed';
 }
 small {
   display: block;
-  color: #287a80;
-  font: 600 13px Fredoka;
+  color: #26595e;
+  font: 600 13px Barlow;
   letter-spacing: 1.6px;
   text-transform: uppercase;
   margin-top: 3px;
@@ -171,20 +154,19 @@ small {
 }
 .stats div {
   width: 76px;
-  color: #577291;
+  color: #465b65;
 }
 .stats div + div {
-  border-left: 2px solid #dfe5ec;
+  border-left: 2px solid #bdc8c9;
 }
 b {
   display: block;
   color: var(--ink);
-  font: 27px/1 'Lilita One';
+  font: 800 27px/1 'Barlow Condensed';
 }
 .actions button,
 .gold {
   padding: 0 22px;
-  border-radius: 18px;
   height: 55px;
   font-size: 20px;
 }
@@ -203,7 +185,7 @@ button.active {
   background: var(--ink);
   color: white;
   padding: 9px 19px;
-  border-radius: 24px;
+  border-left: 4px solid var(--gold);
   text-align: center;
   width: max-content;
   max-width: 95%;
@@ -223,7 +205,7 @@ dialog::backdrop {
   backdrop-filter: blur(4px);
 }
 h2 {
-  font: 34px 'Lilita One';
+  font: 800 34px 'Barlow Condensed';
   margin: 0 0 20px;
 }
 p {
@@ -243,7 +225,6 @@ p {
   gap: 10px;
 }
 .levels button {
-  border-radius: 15px;
   flex-direction: column;
   gap: 0;
   height: 62px;
@@ -281,7 +262,6 @@ p {
     padding: 0 12px;
     height: 49px;
     gap: 7px;
-    border-radius: 16px;
   }
   #level {
     font-size: 20px;
@@ -364,8 +344,8 @@ p {
   height: auto;
   aspect-ratio: 1;
   padding: 6px;
-  border-radius: 33%;
-  background: #ffde36;
+  border-radius: 15%;
+  background: var(--gold);
   box-shadow:
     0 3px var(--ink),
     0 0 0 2px white;
@@ -383,19 +363,6 @@ p {
     box-shadow:
       0 0 0 7px white,
       0 0 26px 10px #23ff83;
-  }
-}
-.confetti {
-  position: fixed;
-  top: -20px;
-  width: 10px;
-  height: 17px;
-  pointer-events: none;
-  animation: drop 2.2s ease-in forwards;
-}
-@keyframes drop {
-  to {
-    transform: translate(60px, 110vh) rotate(760deg);
   }
 }
 .stats {

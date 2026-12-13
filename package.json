@@ -14,8 +14,8 @@
   "keywords": [],
   "type": "module",
   "dependencies": {
-    "@fontsource/fredoka": "^5.3.1",
-    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "lucide": "^1.91.0",
     "three": "^0.187.0"
   },

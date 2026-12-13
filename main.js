@@ -37,22 +37,6 @@ createIcons({
 const $ = (id) => document.getElementById(id)
 const dialog = document.querySelector('dialog'),
   section = document.querySelector('section')
-for (const [x, y, w] of [
-  [-8, 20, 30],
-  [78, 10, 31],
-  [62, 29, 12],
-  [23, 9, 10],
-  [-5, 55, 18],
-  [82, 51, 25],
-  [-15, 75, 53],
-  [60, 78, 58],
-  [25, 88, 45],
-]) {
-  $('sky').insertAdjacentHTML(
-    'beforeend',
-    `<svg class="cloud" style="left:${x}%;top:${y}%;width:${w}%;animation-delay:-${w}s" viewBox="0 0 400 150"><path id="c${y}" d="M37 132C-8 132 2 82 48 88Q59 37 119 58C153 -17 272 5 279 74Q338 41 357 101C405 100 408 132 360 132Z" fill="#d3f6ff"/><use href="#c${y}" y="-11" fill="white" style="filter:brightness(1.13)"/></svg>`,
-  )
-}
 let index = 0,
   state,
   history = [],
@@ -163,20 +147,6 @@ function win() {
   )
   $('advance').onclick = () =>
     index === levels.length - 1 ? choose() : load(index + 1)
-  for (let i = 0; i < 80; i++) {
-    const c = document.createElement('div')
-    c.className = 'confetti'
-    c.style.cssText =
-      'left:' +
-      Math.random() * 100 +
-      '%;background:' +
-      ['#ff577d', '#ffdf21', '#58ffc6', '#fff'][i % 4] +
-      ';animation-delay:' +
-      Math.random() +
-      's'
-    document.body.append(c)
-    setTimeout(() => c.remove(), 3400)
-  }
 }
 function choose() {
   if (busy) return

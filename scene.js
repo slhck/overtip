@@ -9,7 +9,7 @@ const scene = new T.Scene(),
   camera = new T.OrthographicCamera(-5, 5, 5, -5, 0.1, 100)
 const vector = (...v) => new T.Vector3(...v)
 const point = (i, y = 0) => vector((i % 6) - 2.5, y, Math.floor(i / 6) - 2.5)
-const ink = 0x172652
+const ink = 0x132331
 const cache = new Map()
 function cached(k, create) {
   if (!cache.has(k)) cache.set(k, create())
@@ -63,33 +63,42 @@ scene.add(new T.HemisphereLight(0xfffaff, 0xc0cfff, 1.94))
 attach(scene, new T.DirectionalLight(0xbdefff, 1.4), 3, 4, -6)
 const base = group(scene)
 box(base, ink, 6.53, 0.55, 6.53, 0, -0.46, 0, 0.2)
-box(base, 0x3477c9, 6.56, 0.23, 6.56, 0, -0.35, 0, 0.1)
-box(base, 0xd4e9ff, 6.6, 0.24, 6.6, 0, -0.21, 0, 0.11)
+box(base, 0xca5b1d, 6.56, 0.23, 6.56, 0, -0.35, 0, 0.1)
+box(base, 0x97a8ad, 6.6, 0.24, 6.6, 0, -0.21, 0, 0.11)
 box(base, ink, 6.23, 0.12, 6.23, 0, -0.13, 0)
 for (let i = 0; i < 36; i++) {
   const { x, z } = point(i)
   box(
     base,
-    (i + Math.floor(i / 6)) % 2 ? 0x486598 : 0x526fa4,
+    (i + Math.floor(i / 6)) % 2 ? 0x415564 : 0x4b606e,
     0.955,
     0.16,
     0.955,
     x,
     -0.08,
     z,
-    0.06,
+    0.025,
   )
-  box(base, 0x7291ba, 0.12, 0.02, 0.12, x, 0.001, z, 0.01).rotation.y =
+  box(base, 0x778893, 0.084, 0.02, 0.084, x, 0.001, z, 0.01).rotation.y =
     Math.PI / 4
 }
-for (const x of [-3.12, 3.12])
-  for (const z of [-3.12, 3.12]) ball(base, 0x7493bf, 0.075, x, -0.1, z)
+for (let i = 0; i < 4; i++) {
+  const rail = group(base)
+  rail.rotation.y = (i * Math.PI) / 2
+  ball(rail, ink, 0.075, 3.12, -0.1, 3.12)
+  for (const x of [-2.46, 2.46]) {
+    box(rail, ink, 0.91, 0.025, 0.16, x, -0.085, 3.16, 0.005)
+    for (let j = -2; j <= 2; j++)
+      box(rail, 0xffaa11, 0.09, 0.02, 0.17, x + j * 0.17, -0.07, 3.16, 0.003)
+        .rotation.y = -0.52
+  }
+}
 const pieces = group(scene)
 const palette = [
   ,
   ,
   [0xffbb12, 0xe37805],
-  [0x20dfa0, 0x009879],
+  [0x32ceaa, 0x08786d],
   [0xb47aff, 0x773bce],
 ]
 function crate(i, h) {
@@ -113,7 +122,7 @@ function crate(i, h) {
   }
   return p
 }
-const red = 0xff3049,
+const red = 0xf33822,
   white = 0xfff9eb
 // Reuse the exhaust meshes across board redraws. Flames follow the ship,
 // while each puff stays in the pad's coordinate system after emission.
@@ -192,12 +201,23 @@ function target(i) {
   box(pad, red, 1.04, 0.23, 1.04, 0, 0.59, 0)
   box(pad, white, 0.78, 0.06, 0.78, 0, 0.71, 0)
   const rocket = group(pad, 0, 0.8, 0)
-  ball(rocket, white, 0.36, 0, 0.59, 0).scale.y = 1.4
-  mesh(rocket, new T.ConeGeometry(0.356, 0.57, 32), red, 0, 1.05, 0)
-  for (const x of [-0.32, 0.32]) ball(rocket, red, 0.14, x, 0.23, 0).scale.y = 2
-  ball(rocket, ink, 0.19, 0, 0.6, 0.317).scale.z = 0.45
-  ball(rocket, 0x38dfff, 0.138, 0, 0.61, 0.37).scale.z = 0.5
-  ball(rocket, white, 0.045, -0.04, 0.66, 0.43)
+  function section(top, bottom, height, y, color) {
+    const shape = cached(
+      'hull' + [top, bottom, height].join(),
+      () => new T.CylinderGeometry(top, bottom, height, 12),
+    )
+    mesh(rocket, shape, color, 0, y, 0)
+  }
+  section(0.16, 0.235, 0.19, 0.095, ink)
+  section(0.32, 0.23, 0.2, 0.27, red)
+  section(0.32, 0.32, 0.53, 0.635, white)
+  section(0.31, 0.32, 0.12, 0.96, ink)
+  section(0.055, 0.31, 0.46, 1.25, red)
+  for (const side of [-1, 1])
+    box(rocket, red, 0.17, 0.56, 0.21, side * 0.35, 0.37, 0, 0.025)
+      .rotation.z = side * 0.41
+  box(rocket, ink, 0.39, 0.21, 0.09, 0, 0.69, 0.29)
+  box(rocket, 0x56baca, 0.27, 0.095, 0.04, 0, 0.7, 0.33)
   rocket.add(jets)
   pad.add(plume)
   return rocket
@@ -206,19 +226,18 @@ const bot = group(scene),
   body = group(bot)
 for (const s of [-1, 1]) {
   box(body, ink, 0.24, 0.17, 0.34, s * 0.18, 0.1, 0)
-  ball(body, white, 0.13, s * 0.34, 0.34, 0)
-  ball(body, 0xff6820, 0.13, s * 0.423, 0.78, 0)
+  box(body, white, 0.2, 0.31, 0.26, s * 0.34, 0.34, 0)
+  box(body, 0xff6820, 0.14, 0.37, 0.36, s * 0.44, 0.78, 0)
 }
-box(body, 0xff6017, 0.49, 0.42, 0.4, 0, 0.35, 0, 0.12)
-box(body, white, 0.92, 0.72, 0.69, 0, 0.82, 0, 0.2)
+box(body, 0xff6017, 0.49, 0.42, 0.4, 0, 0.35, 0)
+box(body, white, 0.86, 0.62, 0.66, 0, 0.8, 0, 0.085)
+for (const x of [-0.12, 0, 0.12])
+  box(body, ink, 0.065, 0.025, 0.24, x, 1.11, -0.04)
 const face = group(body, 0, 0.87, 0.29)
 face.rotation.x = -0.35
-box(face, ink, 0.78, 0.51, 0.23, 0, 0, 0, 0.11)
+box(face, ink, 0.78, 0.43, 0.23, 0, 0, 0, 0.055)
 const glow = new T.MeshBasicMaterial({ color: 0x54faff })
-for (const x of [-0.17, 0.17])
-  box(face, glow, 0.085, 0.17, 0.035, x, 0.025, 0.12)
-box(body, ink, 0.054, 0.25, 0.054, 0, 1.25, 0)
-ball(body, red, 0.104, 0, 1.4, 0)
+box(face, glow, 0.53, 0.085, 0.035, 0, 0.025, 0.12)
 const ring = mesh(
   scene,
   new T.TorusGeometry(0.55, 0.038, 8, 48),
@@ -261,7 +280,7 @@ function fit() {
   state.cells.forEach((v, i) => {
     if (!v) return
     const { x, z } = point(i)
-    const height = v === 5 ? 2.84 : v + (i === state.robot ? 1.55 : 0)
+    const height = v === 5 ? 2.94 : v + (i === state.robot ? 1.55 : 0)
     high = Math.max(
       high,
       (0.5 * extent - x * Math.sin(angle) - z * Math.cos(angle)) *

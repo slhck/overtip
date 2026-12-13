@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { start, walk, tip, solve, landing } from './engine.js'
 import levels from './levels.js'
+import { analyze } from './analysis.js'
 
 // Independent bounded search. Track exact foot positions, using coordinate
 // pairs for bounds and zero-cost individual steps instead of components.
@@ -35,13 +36,26 @@ function shorter({ cells, robot }, budget, seen = new Map()) {
   }
   return false
 }
+test('level names identify progress and par never decreases', () => {
+  assert.equal(new Set(levels.map((l) => l.name)).size, levels.length)
+  for (let i = 1; i < levels.length; i++)
+    assert.ok(levels[i].par >= levels[i - 1].par)
+})
 for (const [i, level] of levels.entries()) {
+  test(level.name + ' has one route, a false start and no spare stacks', () => {
+    const { wins, wrong, spare } = analyze(level)
+    assert.equal(wins, 1)
+    assert.ok(wrong >= 2, 'a wrong opening should still allow another tip')
+    assert.ok(level.towers.length <= level.par + 1)
+    assert.deepEqual(spare, [])
+  })
   test(
     'Level ' + (i + 1) + ' is solvable in exactly ' + level.par + ' tips',
     () => {
       let s = start(level)
       assert.equal(s.cells.filter(Boolean).length, level.towers.length + 1)
-      assert.ok(s.cells[s.robot])
+      assert.ok(level.towers.some(([i]) => i === s.robot))
+      assert.ok(level.towers.every(([, h]) => [2, 3, 4].includes(h)))
       const result = solve(s)
       assert.ok(result)
       assert.equal(result.path.length, level.par)
@@ -93,4 +107,19 @@ test('identical layouts can have disconnected components', () => {
   })
   assert.equal(solve(s), null)
   assert.deepEqual(solve({ ...s, robot: 34 }).path, [])
+})
+test('analysis flags an isolated spare stack and an immediate dead end', () => {
+  const result = analyze({
+    robot: 0,
+    goal: 3,
+    towers: [[0, 2], [35, 2]],
+  })
+  assert.deepEqual(result.spare, [[35, 2]])
+  assert.equal(result.forks, 0)
+  assert.equal(result.wrong, 1)
+})
+test('analysis counts both ways around a diagonal gap', () => {
+  const result = analyze({ robot: 0, goal: 7, towers: [[0, 2]] })
+  assert.equal(result.wins, 2)
+  assert.equal(result.wrong, 0)
 })

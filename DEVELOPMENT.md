@@ -17,26 +17,28 @@ pnpm exec playwright install chromium
 pnpm check
 ```
 
-[check.js](check.js) plays through the first level in Chromium at desktop and phone viewport sizes. It exercises hints, undo, keyboard controls and level navigation.
+[check.js](check.js) plays through the first level in Chromium at desktop and phone viewport sizes. It takes a wrong turn, asks for a hint, undoes the mistake and finishes the board. It also checks the completion mark and wraps from the final level to the first.
 
 ## Adding levels
 
-Run `node generate.js` to print randomly generated, solvable boards as JSON lines. The generator leaves [levels.js](levels.js) unchanged. To add a board, copy its `robot`, `goal`, `towers` and `par` fields into the array in that file. Run `pnpm test` to verify the new level.
+Each entry in [levels.js](levels.js) gives a unique name, par, starting square and six rows. A dot marks a gap, a digit gives the stack height and `X` marks the rocket. Columns run from A to F and rows from 1 to 6, starting in the top left before rotating the camera. The game saves completion by name, so you can reorder levels without moving the check marks.
 
-For example, the first level looks like this.
-
-```json
-{
-  "robot": 25,
-  "goal": 4,
-  "towers": [[25, 2], [28, 3], [12, 4], [8, 2], [11, 2]],
-  "par": 2
-}
+```js
+level('Two Step', 2, 'C4', [
+  '......',
+  '....X.',
+  '.3....',
+  '..2...',
+  '......',
+  '......',
+])
 ```
 
-Each tower is a pair of `[cell, height]`. Cells are numbered from 0 (A1) to 35 (F6), going left to right across each row. The robot starts on the two-crate stack at B5.
+Try to build a tempting mistake into the layout. In Two Step, tipping north from C4 puts you closer to the rocket and lets you climb onto B3. But the fallen stack now occupies C3, blocking the eastward fall you need. Tipping west from C4 also connects you to B3 and leaves the runway clear.
 
-Run `pnpm solve` to print one shortest route per level. For the first level, the route is `B5→ E5↑`. Tip east to cover C5 and D5, then walk to E5. Tip north to cover E4, E3 and E2. The rocket is one step away on E1.
+Run `node generate.js 3` to explore variations on level 3. It moves one stack to an empty square, tries each height and prints candidates as JSON lines. If the starting stack moves, the robot moves with it. Cell indices run from 0 (A1) to 35 (F6) in row order. The script leaves the level file untouched.
+
+Run `pnpm test` after editing a board. Each puzzle must have one winning sequence of tips and at least one wrong opening that allows a second tip. At most one stack may remain upright. If it does, the tests check that removing it makes the puzzle unsolvable.
 
 ## How the solver works
 
@@ -57,6 +59,12 @@ To avoid visiting equivalent positions twice, the solver combines the board cont
 
 ## Estimating difficulty
 
-Par measures the length of the shortest solution. The number of states reported by `pnpm solve` also depends on the order in which the solver tries moves. For example, the solver discovers 119 states on level 11 (five tips) and 53 on level 17 (seven tips).
+Run `pnpm solve` to print the routes and compare puzzles. Par measures solution length. To see where players have to plan ahead, [analysis.js](analysis.js) also explores every sequence of tips until the rocket is reachable or no tips remain.
 
-When comparing puzzles with the same par, consider how many wrong turns look promising and how long it takes to notice a mistake. Useful playtest measures include median solve time without hints, resets and hint use.
+- `forks` counts positions along the winning route where at least two choices allow another tip. This excludes moves that immediately strand the robot.
+- `wrong` gives the longest sequence that starts with a losing tip, including that first tip.
+- `discovered` counts distinct states the breadth-first solver found before returning a solution. It depends on move order.
+
+For example, Switchback and Pit Stop both take three tips. Switchback has one fork and Pit Stop has two. In Last Call, a wrong opening can keep you busy for eight tips. The game only announces that you're stranded when no moves remain. Asking for a hint runs the solver and can reveal a mistake earlier.
+
+These are design checks. To measure how hard a level feels, compare unaided solve times, resets and hint use in playtests.

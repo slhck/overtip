@@ -115,6 +115,76 @@ function crate(i, h) {
 }
 const red = 0xff3049,
   white = 0xfff9eb
+// Reuse the exhaust meshes across board redraws. Flames follow the ship,
+// while each puff stays in the pad's coordinate system after emission.
+const jets = new T.Group()
+const plume = new T.Group()
+const flameShape = new T.ConeGeometry(1, 1, 12)
+flameShape.rotateZ(Math.PI)
+flameShape.translate(0, -0.5, 0)
+const flames = [0xff4915, 0xffaa0a, 0xfffa93].map((color, i) => {
+  const part = attach(
+    jets,
+    new T.Mesh(flameShape, new T.MeshBasicMaterial({ color })),
+  )
+  part.position.y = 0.1
+  return part
+})
+const vapor = new T.SphereGeometry(1, 12, 8)
+const puffs = Array.from({ length: 42 }, (_, i) => {
+  const material = new T.MeshStandardMaterial({
+    color: i % 2 ? 0xf6faff : 0xe0e8ff,
+    transparent: true,
+    depthWrite: false,
+  })
+  const puff = attach(plume, new T.Mesh(vapor, material))
+  puff.raycast = () => {}
+  return puff
+})
+const hover = 1.39
+const ascent = (t) => 11 * t ** 3
+let flight = 0
+function exhaust(now) {
+  const flicker = Math.sin(now * 0.043) * 0.11 + Math.sin(now * 0.079) * 0.07
+  const thrust = Math.min(1, flight * 7)
+  const length = Math.min(
+    rocket.position.y - 0.6,
+    (0.62 + 2.2 * thrust) * (1 + flicker),
+  )
+  flames.forEach((part, i) => {
+    const radius = (0.24 - i * 0.056) * (1 + 0.6 * thrust)
+    part.position.z = i * 0.095 * (1 + 0.6 * thrust)
+    part.scale.set(radius, length * (1 - 0.21 * i), radius * 0.4)
+    part.rotation.z = Math.sin(now * 0.031) * 0.045
+  })
+  plume.visible = rocket.visible
+  puffs.forEach((puff, i) => {
+    const idle = flight === 0
+    const trail = i >= 24
+    const born = trail ? 0.32 + (i - 24) * 0.032 : i * 0.015
+    const age = idle
+      ? (now / 1050 + i / 6) % 1
+      : (flight - born) / (trail ? 0.32 : 0.62)
+    puff.visible = idle ? i < 6 : age >= 0 && age < 1
+    if (!puff.visible) return
+    const theta = i * 2.4 + (idle ? now * 0.0007 : 0)
+    const spread = idle
+      ? 0.18 + age * 0.6
+      : trail
+        ? age * 0.55
+        : 0.22 + age * 1.65
+    const height = !idle && trail ? ascent(born) : 0
+    puff.position.set(
+      Math.cos(theta) * spread,
+      0.81 + height + age * (idle ? 0.17 : 0.52),
+      Math.sin(theta) * spread,
+    )
+    puff.scale.setScalar(
+      (idle ? 0.18 : 0.48) * (0.25 + age) * (1 + 0.2 * Math.sin(i)),
+    )
+    puff.material.opacity = (idle ? 0.58 : 0.94) * (1 - age ** 2)
+  })
+}
 function target(i) {
   const pad = group(pieces, ...point(i).toArray())
   pad.userData.cell = i
@@ -128,6 +198,8 @@ function target(i) {
   ball(rocket, ink, 0.19, 0, 0.6, 0.317).scale.z = 0.45
   ball(rocket, 0x38dfff, 0.138, 0, 0.61, 0.37).scale.z = 0.5
   ball(rocket, white, 0.045, -0.04, 0.66, 0.43)
+  rocket.add(jets)
+  pad.add(plume)
   return rocket
 }
 const bot = group(scene),
@@ -188,7 +260,7 @@ function fit() {
   state.cells.forEach((v, i) => {
     if (!v) return
     const { x, z } = point(i)
-    const height = v === 5 ? 2.36 : v + (i === state.robot ? 1.55 : 0)
+    const height = v === 5 ? 2.84 : v + (i === state.robot ? 1.55 : 0)
     high = Math.max(
       high,
       (0.5 * extent - x * Math.sin(angle) - z * Math.cos(angle)) *
@@ -275,10 +347,12 @@ export function launch() {
   const start = performance.now()
   return new Promise((resolve) => {
     action = (now) => {
-      const t = Math.max(0, (now - start) / 820)
-      rocket.position.y = 0.87 + 12 * t * t * t
+      const t = Math.max(0, (now - start) / 1250)
+      flight = t
+      rocket.position.y = hover + ascent(t)
       if (t >= 1) {
         action = null
+        flight = 0
         rocket.visible = false
         bot.visible = true
         resolve()
@@ -335,23 +409,24 @@ canvas.onpointermove = (e) => {
 }
 renderer.setAnimationLoop((now) => {
   angle += (-0.42 + (quarter * Math.PI) / 2 - angle) * 0.14
-  tilt += ((overhead ? 1.565 : 0.85) - tilt) * 0.14
+  action?.(now)
+  tilt += ((flight ? 0.57 : overhead ? 1.565 : 0.85) - tilt) * 0.14
   if (!state) return
   fit()
-  const center = vector()
+  const center = vector(0, flight ? Math.min(3, ascent(flight) * 0.68) : 0, 0)
   camera.position
     .setFromSphericalCoords(20, Math.PI / 2 - tilt, angle)
     .add(center)
   camera.lookAt(center)
   camera.updateMatrixWorld()
-  action?.(now)
   body.rotation.y = angle + 0.13 * Math.sin(now * 0.002)
   body.rotation.order = 'YXZ'
   body.rotation.x = overhead ? -0.65 : 0
   body.position.y = 0.045 + 0.045 * Math.sin(now * 0.005)
   if (rocket) {
     rocket.rotation.y = angle
-    if (!action) rocket.position.y = 0.87 + 0.065 * Math.sin(now * 0.004)
+    if (!flight) rocket.position.y = hover + 0.065 * Math.sin(now * 0.004)
+    exhaust(now)
   }
   for (const { d, el } of arrows) {
     const origin = pos(state.robot)
